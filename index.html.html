@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Línea de Fases de Fabricación — VERO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Modak&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       PALETA OFICIAL VERO — CERO ANIMACIONES, ALTO CONTRASTE
+       ========================================================= */
+    :root {
+      --crema: #F4EFE6;
+      --blanco: #FFFDF9;
+      --marron: #3B2314;
+      --marron-medio: #5B4030;
+      --terracota: #C86D44;
+      --arena: #D9B38C;
+      --salvia: #7A8B74;
+      --accent: #C86D44;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      background-color: var(--crema);
+      color: var(--marron);
+      font-family: 'Poppins', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 10px 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================================
+       BLOQUE 1: SELECTOR COMPACTO DE 6 ENVASES (SOLO TEXTO)
+       ========================================================= */
+    .env-selector {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .env-tab {
+      font-family: 'Poppins', sans-serif;
+      background: var(--blanco);
+      color: var(--marron);
+      border: 2px solid var(--marron);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      min-width: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .env-tab:hover {
+      background: var(--crema);
+    }
+
+    .env-tab.active {
+      background: var(--tab-accent, var(--terracota));
+      color: var(--marron);
+      box-shadow: 3px 3px 0 var(--marron);
+    }
+
+    .env-tab.active.dark-text-invert {
+      color: var(--blanco);
+    }
+
+    .env-tab span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================
+       BLOQUE 2: LÍNEA DE FASES HORIZONTAL COMPACTA
+       ========================================================= */
+    .timeline-box {
+      background: var(--blanco);
+      border: 2px solid var(--marron);
+      border-radius: 13px;
+      padding: 10px 18px 9px;
+      box-shadow: 3px 3px 0 var(--marron);
+      overflow-x: auto;
+    }
+
+    .timeline-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(var(--step-count, 6), minmax(0, 1fr));
+      gap: 4px;
+      min-width: 480px;
+      align-items: start;
+    }
+
+    .track-line-bg {
+      position: absolute;
+      top: 15px;
+      left: calc(100% / (var(--step-count, 6) * 2));
+      right: calc(100% / (var(--step-count, 6) * 2));
+      height: 4px;
+      background: var(--crema);
+      border: 1.5px solid var(--marron);
+      border-radius: 999px;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .track-line-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+    }
+
+    .step-node {
+      font-family: 'Poppins', sans-serif;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+      z-index: 1;
+      padding: 0 2px;
+      color: var(--marron);
+    }
+
+    .step-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--blanco);
+      border: 2px solid var(--marron);
+      color: var(--marron);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-node.done .step-circle {
+      background: var(--arena);
+      color: var(--marron);
+    }
+
+    .step-node.active .step-circle {
+      background: var(--marron);
+      color: var(--blanco);
+      box-shadow: 2px 2px 0 var(--accent);
+    }
+
+    .step-node:hover .step-circle {
+      outline: 2px solid var(--marron);
+      outline-offset: 2px;
+    }
+
+    .step-label {
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.15;
+      text-align: center;
+      color: var(--marron-medio);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .step-node.active .step-label {
+      font-weight: 700;
+      color: var(--marron);
+    }
+
+    /* =========================================================
+       BLOQUE 3: TARJETA PRINCIPAL COMPACTA (49% / 51%)
+       ========================================================= */
+    .main-card {
+      background: var(--blanco);
+      border: 2px solid var(--marron);
+      border-radius: 16px;
+      box-shadow: 3px 3px 0 var(--marron);
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 49% minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .schema-frame {
+      background: var(--crema);
+      border: 2px solid var(--marron);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .schema-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .info-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .info-top {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .phase-badge {
+      align-self: flex-start;
+      background: var(--marron);
+      color: var(--blanco);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .phase-title {
+      font-family: 'Modak', cursive;
+      font-weight: 400;
+      font-size: 28px;
+      line-height: 1.06;
+      color: var(--marron);
+      letter-spacing: 0.2px;
+    }
+
+    .phase-desc {
+      font-size: 13.5px;
+      font-weight: 400;
+      line-height: 1.48;
+      color: var(--marron);
+    }
+
+    /* Excepción Botella de vidrio · Fase 2 (2 estaciones compactas) */
+    .stations-wrap {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .station-card {
+      background: var(--crema);
+      border: 1.5px solid var(--marron);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .station-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--marron);
+      margin-bottom: 2px;
+      line-height: 1.2;
+    }
+
+    .station-text {
+      font-size: 11.5px;
+      font-weight: 400;
+      line-height: 1.32;
+      color: var(--marron-medio);
+    }
+
+    .tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .tag-pill {
+      background: var(--crema);
+      color: var(--marron);
+      border: 1.5px solid var(--marron);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    /* Navegación manual compacta */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 9px;
+      border-top: 1.5px solid var(--arena);
+    }
+
+    .nav-counter {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--marron-medio);
+      letter-spacing: 0.04em;
+    }
+
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--marron);
+      background: var(--blanco);
+      color: var(--marron);
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--marron);
+    }
+
+    .nav-btn.primary {
+      background: var(--terracota);
+      color: var(--blanco);
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--marron);
+      color: var(--blanco);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Adaptación tablet/móvil (< 700px apila la tarjeta principal) */
+    @media (max-width: 960px) {
+      .env-selector {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 699px) {
+      .env-selector {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .main-card {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 12px;
+      }
+      .phase-title {
+        font-size: 25px;
+      }
+      .stations-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- BLOQUE 1: Selector horizontal compacto de 6 envases -->
+    <nav class="env-selector" id="envSelector" aria-label="Selector de envase"></nav>
+
+    <!-- BLOQUE 2: Línea de fases horizontal clicable -->
+    <section class="timeline-box" aria-label="Fases de fabricación">
+      <div class="timeline-track" id="timelineTrack">
+        <div class="track-line-bg" aria-hidden="true">
+          <div class="track-line-fill" id="trackLineFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOQUE 3: Tarjeta editorial compacta en 2 columnas (49% / 51%) -->
+    <section class="main-card" aria-live="polite">
+      <div class="schema-frame" id="schemaFrame"></div>
+
+      <div class="info-col">
+        <div class="info-top">
+          <span class="phase-badge" id="phaseBadge">FASE 1 / 6</span>
+          <h1 class="phase-title" id="phaseTitle"></h1>
+          <p class="phase-desc" id="phaseDesc"></p>
+          <div class="stations-wrap" id="stationsWrap" hidden></div>
+          <div class="tags-list" id="tagsList"></div>
+        </div>
+
+        <div class="nav-bar">
+          <button type="button" class="nav-btn" id="prevBtn">← Anterior</button>
+          <span class="nav-counter" id="navCounter">1 / 6</span>
+          <button type="button" class="nav-btn primary" id="nextBtn">Siguiente →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================
+       33 ESQUEMAS SVG ESTÁTICOS (viewBox="0 0 520 310")
+       - Tipografía: 'Poppins', Arial, sans-serif
+       - Tamaño mínimo de fuente: 14px (sin excepciones)
+       - Contraste AAA: texto #3B2314 sobre #FFFDF9/#F4EFE6/#D9B38C
+         o #FFFDF9 sobre #3B2314. Nunca directo sobre #C86D44/#7A8B74.
+       ========================================================= */
+    const SCHEMAS = {
+      /* === ENVASE 1: ENVASE METÁLICO === */
+      e1_1: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a11" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Cabezal Digital + Lámpara UV LED -->
+        <rect x="108" y="28" width="160" height="44" rx="10" fill="#3B2314" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="188" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFDF9">IMPRESIÓN</text>
+        <rect x="292" y="28" width="120" height="44" rx="10" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="308" y="36" width="88" height="28" rx="6" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="352" y="56" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">UV LED</text>
+        <!-- Flechas -->
+        <line x1="188" y1="76" x2="188" y2="112" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a11)"/>
+        <line x1="352" y1="76" x2="352" y2="112" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a11)"/>
+        <!-- Chapa en corte -->
+        <rect x="46" y="122" width="428" height="84" rx="6" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Bandas libres 4 mm -->
+        <rect x="46" y="122" width="56" height="84" fill="#F4EFE6" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="418" y="122" width="56" height="84" fill="#F4EFE6" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Exterior gráfica -->
+        <rect x="102" y="122" width="316" height="44" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="260" y="150" text-anchor="middle" font-size="16" font-weight="700" fill="#3B2314">EXTERIOR GRÁFICO</text>
+        <!-- Barniz interior BPA-NI -->
+        <rect x="102" y="166" width="316" height="40" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="192" y="172" width="136" height="28" rx="6" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="260" y="192" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">BPA-NI</text>
+        <!-- Cotas 4 mm -->
+        <line x1="46" y1="224" x2="102" y2="224" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="46" y1="212" x2="46" y2="232" stroke="#3B2314" stroke-width="2"/>
+        <line x1="102" y1="212" x2="102" y2="232" stroke="#3B2314" stroke-width="2"/>
+        <text x="74" y="256" text-anchor="middle" font-size="16" font-weight="700" fill="#3B2314">4 mm</text>
+        <line x1="418" y1="224" x2="474" y2="224" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="418" y1="212" x2="418" y2="232" stroke="#3B2314" stroke-width="2"/>
+        <line x1="474" y1="212" x2="474" y2="232" stroke="#3B2314" stroke-width="2"/>
+        <text x="446" y="256" text-anchor="middle" font-size="16" font-weight="700" fill="#3B2314">4 mm</text>
+        <text x="260" y="266" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">CHAPA EN PLANO</text>
+      </svg>`,
+
+      e1_2: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a12" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Izquierda: rodillos curvando cilindro -->
+        <rect x="26" y="142" width="58" height="16" rx="2" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="34" y1="120" x2="82" y2="120" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a12)"/>
+        <circle cx="108" cy="122" r="18" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="108" cy="178" r="18" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="174" cy="150" r="42" fill="none" stroke="#3B2314" stroke-width="4"/>
+        <circle cx="174" cy="108" r="9" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="44" y="232" width="160" height="34" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="124" y="255" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">RODILLOS</text>
+        <!-- Lupa conector -->
+        <line x1="186" y1="102" x2="274" y2="62" stroke="#3B2314" stroke-width="2" stroke-dasharray="5 4"/>
+        <line x1="186" y1="114" x2="274" y2="218" stroke="#3B2314" stroke-width="2" stroke-dasharray="5 4"/>
+        <!-- Derecha: detalle solape 0,4 mm -->
+        <circle cx="376" cy="144" r="102" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Rueda hilo de cobre -->
+        <circle cx="376" cy="86" r="17" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="376" cy="202" r="17" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Láminas solapadas -->
+        <rect x="292" y="130" width="104" height="14" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="356" y="144" width="104" height="14" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="356" y="130" width="40" height="28" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Etiquetas -->
+        <rect x="304" y="28" width="144" height="32" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="376" y="50" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">HILO COBRE</text>
+        <rect x="326" y="238" width="100" height="32" rx="8" fill="#3B2314"/>
+        <text x="376" y="260" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFDF9">0,4 mm</text>
+      </svg>`,
+
+      e1_3: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a13" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Pared de la lata -->
+        <rect x="218" y="42" width="84" height="196" rx="4" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="260" y1="42" x2="260" y2="238" stroke="#3B2314" stroke-width="3" stroke-dasharray="7 5"/>
+        <!-- Tiras barniz protector -->
+        <rect x="196" y="42" width="22" height="196" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="302" y="42" width="22" height="196" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Boquilla interior (izq) -->
+        <rect x="30" y="114" width="120" height="44" rx="10" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="90" y="142" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">INTERIOR</text>
+        <line x1="154" y1="136" x2="188" y2="136" stroke="#3B2314" stroke-width="3" marker-end="url(#a13)"/>
+        <!-- Boquilla exterior (der) -->
+        <rect x="370" y="114" width="120" height="44" rx="10" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="430" y="142" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">EXTERIOR</text>
+        <line x1="366" y1="136" x2="332" y2="136" stroke="#3B2314" stroke-width="3" marker-end="url(#a13)"/>
+        <!-- Pastilla inferior -->
+        <rect x="180" y="250" width="160" height="36" rx="8" fill="#3B2314"/>
+        <text x="260" y="274" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFDF9">BARNIZ</text>
+      </svg>`,
+
+      e1_4: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a14" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Izquierda: cilindro + mandril -->
+        <circle cx="96" cy="142" r="64" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="96" cy="142" r="14" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="96" y1="124" x2="96" y2="90" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a14)"/>
+        <line x1="96" y1="160" x2="96" y2="194" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a14)"/>
+        <line x1="78" y1="142" x2="44" y2="142" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a14)"/>
+        <line x1="114" y1="142" x2="148" y2="142" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a14)"/>
+        <rect x="36" y="232" width="120" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="96" y="256" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">MANDRIL</text>
+        <!-- Flecha -->
+        <line x1="172" y1="142" x2="212" y2="142" stroke="#3B2314" stroke-width="3" marker-end="url(#a14)"/>
+        <!-- Centro: prisma redondeado R12 mm -->
+        <rect x="224" y="82" width="124" height="120" rx="26" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="242" y="100" width="88" height="84" rx="14" fill="#FFFDF9" stroke="#3B2314" stroke-width="2" stroke-dasharray="5 4"/>
+        <rect x="232" y="232" width="108" height="36" rx="8" fill="#3B2314"/>
+        <text x="286" y="256" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFDF9">R12 mm</text>
+        <!-- Derecha: perfil lateral con nervios -->
+        <rect x="404" y="68" width="76" height="148" rx="4" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="392" y1="68" x2="492" y2="68" stroke="#C86D44" stroke-width="4"/>
+        <line x1="392" y1="216" x2="492" y2="216" stroke="#C86D44" stroke-width="4"/>
+        <line x1="404" y1="118" x2="480" y2="118" stroke="#3B2314" stroke-width="3"/>
+        <line x1="404" y1="166" x2="480" y2="166" stroke="#3B2314" stroke-width="3"/>
+        <rect x="382" y="232" width="120" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="442" y="256" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">NERVIOS</text>
+      </svg>`,
+
+      e1_5: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a15" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Flechas verticales prensa -->
+        <line x1="210" y1="26" x2="210" y2="64" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a15)"/>
+        <line x1="310" y1="26" x2="310" y2="64" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a15)"/>
+        <!-- Cota Ø50 mm -->
+        <line x1="204" y1="78" x2="316" y2="78" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="204" y1="68" x2="204" y2="88" stroke="#3B2314" stroke-width="2"/>
+        <line x1="316" y1="68" x2="316" y2="88" stroke="#3B2314" stroke-width="2"/>
+        <rect x="196" y="34" width="128" height="34" rx="8" fill="#3B2314"/>
+        <text x="260" y="57" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFDF9">Ø50 mm</text>
+        <!-- Corte cúpula / tapa con cuello -->
+        <path d="M72 222 H448" stroke="#3B2314" stroke-width="3"/>
+        <path d="M72 222 L120 176 H204 V100 H316 V176 H400 L448 222" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Rosca laminada GPI 400 -->
+        <line x1="204" y1="120" x2="316" y2="112" stroke="#3B2314" stroke-width="3"/>
+        <line x1="204" y1="140" x2="316" y2="132" stroke="#3B2314" stroke-width="3"/>
+        <line x1="204" y1="160" x2="316" y2="152" stroke="#3B2314" stroke-width="3"/>
+        <!-- Etiquetas laterales -->
+        <rect x="28" y="106" width="144" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="100" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">EMBUTICIÓN</text>
+        <rect x="348" y="106" width="144" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="420" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">GPI 400</text>
+        <rect x="176" y="242" width="168" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="260" y="266" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">TAPA + ROSCA</text>
+      </svg>`,
+
+      e1_6: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a16" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0,0.5 L6,3.5 L0,6.5 Z" fill="#3B2314"/></marker></defs>
+        <!-- Viñeta 1: Inicio -->
+        <rect x="8" y="14" width="154" height="236" rx="12" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="28" y="24" width="114" height="28" rx="7" fill="#3B2314"/>
+        <text x="85" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFDF9">1 · Inicio</text>
+        <!-- Tapa (Salvia) con Rizo + Junta (Arena) -->
+        <path d="M114 78 H68 Q48 78 48 98 Q48 112 64 112" fill="none" stroke="#7A8B74" stroke-width="11" stroke-linecap="round"/>
+        <path d="M114 78 H68 Q48 78 48 98 Q48 112 64 112" fill="none" stroke="#3B2314" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="64" cy="96" rx="10" ry="6" fill="#D9B38C" stroke="#3B2314" stroke-width="2"/>
+        <!-- Flecha apoyo -->
+        <line x1="85" y1="118" x2="85" y2="146" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a16)"/>
+        <!-- Cuerpo (Terracota) con Pestaña doblada hacia afuera -->
+        <path d="M85 204 V162 Q85 152 68 152 H52" fill="none" stroke="#C86D44" stroke-width="11" stroke-linecap="round"/>
+        <path d="M85 204 V162 Q85 152 68 152 H52" fill="none" stroke="#3B2314" stroke-width="2" stroke-linecap="round"/>
+        <text x="116" y="102" font-size="14" font-weight="700" fill="#3B2314">Rizo</text>
+        <text x="85" y="232" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">Pestaña</text>
+
+        <!-- Flecha 1 -> 2 -->
+        <line x1="164" y1="132" x2="180" y2="132" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a16)"/>
+
+        <!-- Viñeta 2: 1.ª pasada -->
+        <rect x="183" y="14" width="154" height="236" rx="12" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="197" y="24" width="126" height="28" rx="7" fill="#3B2314"/>
+        <text x="260" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFDF9">1.ª pasada</text>
+        <!-- Mandril interior (Crema/Marrón) -->
+        <rect x="276" y="88" width="44" height="106" rx="6" fill="#F4EFE6" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="298" y="146" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314" transform="rotate(-90 298 146)">Mandril</text>
+        <!-- Rodillo 1 izquierda empujando -->
+        <path d="M192 94 H222 V120 Q204 140 222 160 V186 H192 Z" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="210" y1="140" x2="232" y2="140" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a16)"/>
+        <!-- Enganche entrelazado Salvia + Terracota -->
+        <path d="M272 194 V112 Q272 96 254 96 Q236 96 236 118 V162 Q236 178 252 178" fill="none" stroke="#7A8B74" stroke-width="9" stroke-linecap="round"/>
+        <path d="M262 194 V126 Q262 114 250 114 Q244 114 244 128 V154" fill="none" stroke="#C86D44" stroke-width="8" stroke-linecap="round"/>
+        <text x="260" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">Enganche</text>
+        <text x="260" y="238" text-anchor="middle" font-size="14" font-weight="600" fill="#5B4030">Rodillo 1</text>
+
+        <!-- Flecha 2 -> 3 -->
+        <line x1="339" y1="132" x2="355" y2="132" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a16)"/>
+
+        <!-- Viñeta 3: 2.ª pasada -->
+        <rect x="358" y="14" width="154" height="236" rx="12" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="372" y="24" width="126" height="28" rx="7" fill="#3B2314"/>
+        <text x="435" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFDF9">2.ª pasada</text>
+        <!-- Mandril interior -->
+        <rect x="454" y="88" width="42" height="106" rx="6" fill="#F4EFE6" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Rodillo 2 plano prensando -->
+        <rect x="370" y="96" width="30" height="90" rx="5" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="398" y1="140" x2="418" y2="140" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a16)"/>
+        <!-- Paquete compacto 5 capas -->
+        <rect x="422" y="102" width="7" height="76" fill="#7A8B74" stroke="#3B2314" stroke-width="1.5"/>
+        <rect x="429" y="102" width="6" height="76" fill="#C86D44" stroke="#3B2314" stroke-width="1.5"/>
+        <rect x="435" y="102" width="5" height="76" fill="#D9B38C" stroke="#3B2314" stroke-width="1"/>
+        <rect x="440" y="102" width="6" height="76" fill="#7A8B74" stroke="#3B2314" stroke-width="1.5"/>
+        <rect x="446" y="102" width="7" height="76" fill="#C86D44" stroke="#3B2314" stroke-width="1.5"/>
+        <text x="435" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">5 capas</text>
+        <text x="435" y="238" text-anchor="middle" font-size="14" font-weight="600" fill="#5B4030">Rodillo 2</text>
+
+        <!-- Leyenda inferior con muestras de color -->
+        <rect x="18" y="264" width="484" height="36" rx="10" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <rect x="40" y="274" width="18" height="16" rx="4" fill="#C86D44" stroke="#3B2314" stroke-width="1.8"/>
+        <text x="66" y="287" font-size="14" font-weight="700" fill="#3B2314">Cuerpo</text>
+        <rect x="186" y="274" width="18" height="16" rx="4" fill="#7A8B74" stroke="#3B2314" stroke-width="1.8"/>
+        <text x="212" y="287" font-size="14" font-weight="700" fill="#3B2314">Tapa</text>
+        <rect x="316" y="274" width="18" height="16" rx="4" fill="#D9B38C" stroke="#3B2314" stroke-width="1.8"/>
+        <text x="342" y="287" font-size="14" font-weight="700" fill="#3B2314">Junta sellante</text>
+      </svg>`,
+
+      /* === ENVASE 2: PORTADOR KRAFT === */
+      e2_1: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a21" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- 3 bobinas -->
+        <circle cx="66" cy="74" r="28" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/><circle cx="66" cy="74" r="7" fill="#3B2314"/>
+        <circle cx="66" cy="155" r="28" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/><circle cx="66" cy="155" r="7" fill="#3B2314"/>
+        <circle cx="66" cy="236" r="28" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/><circle cx="66" cy="236" r="7" fill="#3B2314"/>
+        <line x1="98" y1="74" x2="184" y2="124" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a21)"/>
+        <line x1="98" y1="155" x2="184" y2="155" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a21)"/>
+        <line x1="98" y1="236" x2="184" y2="186" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a21)"/>
+        <!-- Almidón -->
+        <rect x="176" y="34" width="128" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="240" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">ALMIDÓN</text>
+        <line x1="240" y1="74" x2="240" y2="112" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a21)"/>
+        <!-- Rodillos onduladores -->
+        <circle cx="216" cy="155" r="26" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="264" cy="155" r="26" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="298" y1="155" x2="328" y2="155" stroke="#3B2314" stroke-width="3" marker-end="url(#a21)"/>
+        <!-- Plancha Canal E -->
+        <rect x="338" y="102" width="156" height="106" rx="12" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="352" y="122" width="128" height="12" fill="#D9B38C" stroke="#3B2314" stroke-width="2"/>
+        <path d="M352 155 Q362 135 372 155 T392 155 T412 155 T432 155 T452 155 T472 155" fill="none" stroke="#3B2314" stroke-width="3"/>
+        <rect x="352" y="176" width="128" height="12" fill="#D9B38C" stroke="#3B2314" stroke-width="2"/>
+        <rect x="356" y="232" width="120" height="36" rx="8" fill="#3B2314"/>
+        <text x="416" y="256" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFDF9">CANAL E</text>
+      </svg>`,
+
+      e2_2: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a22" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Tinteros y rodillos -->
+        <rect x="92" y="26" width="124" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="154" y="50" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">TINTA 1</text>
+        <circle cx="154" cy="122" r="30" fill="#3B2314" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="154" y1="66" x2="154" y2="86" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="304" y="26" width="124" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="366" y="50" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">TINTA 2</text>
+        <circle cx="366" cy="122" r="30" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="366" y1="66" x2="366" y2="86" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Plancha kraft -->
+        <rect x="36" y="156" width="448" height="46" rx="6" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="196" y="156" width="60" height="16" fill="#3B2314"/>
+        <rect x="408" y="156" width="56" height="16" fill="#3B2314"/>
+        <rect x="408" y="172" width="56" height="14" fill="#C86D44"/>
+        <!-- Flecha avance + pastilla SIN COV -->
+        <line x1="56" y1="228" x2="458" y2="228" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a22)"/>
+        <rect x="190" y="246" width="140" height="36" rx="8" fill="#3B2314"/>
+        <text x="260" y="270" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFDF9">SIN COV</text>
+      </svg>`,
+
+      e2_3: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a23" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Título -->
+        <rect x="132" y="14" width="256" height="34" rx="8" fill="#3B2314"/>
+        <text x="260" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">Troquel plano estándar</text>
+        <!-- Prensa superior genérica -->
+        <rect x="76" y="60" width="368" height="22" rx="4" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="170" y1="86" x2="170" y2="112" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a23)"/>
+        <line x1="260" y1="86" x2="260" y2="112" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a23)"/>
+        <line x1="350" y1="86" x2="350" y2="112" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a23)"/>
+        <!-- Plantilla genérica rectangular simétrica -->
+        <rect x="64" y="146" width="392" height="68" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="64" y="118" width="98" height="28" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="162" y="118" width="98" height="28" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="260" y="118" width="98" height="28" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="358" y="118" width="98" height="28" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="64" y="214" width="98" height="28" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="162" y="214" width="98" height="28" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="260" y="214" width="98" height="28" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="358" y="214" width="98" height="28" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Hendidos (dashed terracota) -->
+        <line x1="162" y1="146" x2="162" y2="214" stroke="#C86D44" stroke-width="2.5" stroke-dasharray="7 5"/>
+        <line x1="260" y1="146" x2="260" y2="214" stroke="#C86D44" stroke-width="2.5" stroke-dasharray="7 5"/>
+        <line x1="358" y1="146" x2="358" y2="214" stroke="#C86D44" stroke-width="2.5" stroke-dasharray="7 5"/>
+        <line x1="64" y1="146" x2="456" y2="146" stroke="#C86D44" stroke-width="2.5" stroke-dasharray="7 5"/>
+        <line x1="64" y1="214" x2="456" y2="214" stroke="#C86D44" stroke-width="2.5" stroke-dasharray="7 5"/>
+        <!-- Leyenda inferior -->
+        <rect x="38" y="258" width="444" height="36" rx="10" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="260" y="282" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">Corte (sólida) · Hendido (discontinua)</text>
+      </svg>`,
+
+      e2_4: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a24" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Mesa de expulsión genérica -->
+        <rect x="148" y="16" width="224" height="32" rx="8" fill="#3B2314"/>
+        <text x="260" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">Pines expulsores</text>
+        <!-- Plancha rectangular genérica -->
+        <rect x="64" y="64" width="392" height="72" rx="6" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="108" y="82" width="54" height="36" rx="2" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="233" y="82" width="54" height="36" rx="2" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="358" y="82" width="54" height="36" rx="2" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Flechas de expulsión -->
+        <line x1="135" y1="142" x2="135" y2="180" stroke="#3B2314" stroke-width="3" marker-end="url(#a24)"/>
+        <line x1="260" y1="142" x2="260" y2="180" stroke="#3B2314" stroke-width="3" marker-end="url(#a24)"/>
+        <line x1="385" y1="142" x2="385" y2="180" stroke="#3B2314" stroke-width="3" marker-end="url(#a24)"/>
+        <!-- Recortes rectangulares simples -->
+        <rect x="114" y="188" width="42" height="22" rx="2" fill="#C86D44" stroke="#3B2314" stroke-width="2"/>
+        <rect x="239" y="188" width="42" height="22" rx="2" fill="#C86D44" stroke="#3B2314" stroke-width="2"/>
+        <rect x="364" y="188" width="42" height="22" rx="2" fill="#C86D44" stroke="#3B2314" stroke-width="2"/>
+        <!-- Bandeja inferior -->
+        <path d="M74 224 H446 L428 282 H92 Z" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="150" y="236" width="220" height="34" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="260" y="259" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">Recortes sobrantes</text>
+      </svg>`,
+
+      e2_5: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a25" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Bloque 1 -->
+        <rect x="22" y="34" width="136" height="196" rx="14" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="90" cy="68" r="18" fill="#3B2314"/>
+        <text x="90" y="74" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFDF9">1</text>
+        <rect x="44" y="128" width="92" height="58" rx="4" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="90" y="214" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">PLANA</text>
+        <line x1="164" y1="132" x2="184" y2="132" stroke="#3B2314" stroke-width="3" marker-end="url(#a25)"/>
+        <!-- Bloque 2 -->
+        <rect x="192" y="34" width="136" height="196" rx="14" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="260" cy="68" r="18" fill="#3B2314"/>
+        <text x="260" y="74" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFDF9">2</text>
+        <path d="M222 178 H298 L284 128 H236 Z" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="222" y1="178" x2="210" y2="138" stroke="#C86D44" stroke-width="3" marker-end="url(#a25)"/>
+        <line x1="298" y1="178" x2="310" y2="138" stroke="#C86D44" stroke-width="3" marker-end="url(#a25)"/>
+        <text x="260" y="214" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">DOBLEZ</text>
+        <line x1="334" y1="132" x2="354" y2="132" stroke="#3B2314" stroke-width="3" marker-end="url(#a25)"/>
+        <!-- Bloque 3 -->
+        <rect x="362" y="34" width="136" height="196" rx="14" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="430" cy="68" r="18" fill="#3B2314"/>
+        <text x="430" y="74" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFDF9">3</text>
+        <path d="M388 134 L430 106 L472 134 V186 H388 Z" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="414" y="120" width="32" height="10" rx="5" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <rect x="400" y="144" width="24" height="32" rx="3" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <rect x="436" y="144" width="24" height="32" rx="3" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="430" y="214" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">ARMADA</text>
+        <!-- Pastilla inferior -->
+        <rect x="172" y="248" width="176" height="36" rx="8" fill="#3B2314"/>
+        <text x="260" y="272" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">EN OBRADOR</text>
+      </svg>`,
+
+      /* === ENVASE 3: BOLSA PP 5 === */
+      e3_1: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a31" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Cabezal HP Indigo -->
+        <rect x="170" y="34" width="180" height="48" rx="10" fill="#3B2314"/>
+        <text x="260" y="65" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFDF9">HP INDIGO</text>
+        <line x1="260" y1="86" x2="260" y2="118" stroke="#3B2314" stroke-width="3" marker-end="url(#a31)"/>
+        <!-- Bobinas izquierda y derecha -->
+        <circle cx="72" cy="166" r="42" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/><circle cx="72" cy="166" r="10" fill="#3B2314"/>
+        <circle cx="448" cy="166" r="42" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/><circle cx="448" cy="166" r="10" fill="#3B2314"/>
+        <!-- Film -->
+        <rect x="72" y="124" width="376" height="28" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="304" y="124" width="44" height="28" fill="#C86D44" stroke="#3B2314" stroke-width="2"/>
+        <rect x="348" y="124" width="44" height="28" fill="#7A8B74" stroke="#3B2314" stroke-width="2"/>
+        <line x1="138" y1="178" x2="380" y2="178" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a31)"/>
+        <rect x="164" y="236" width="192" height="40" rx="10" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="260" y="262" text-anchor="middle" font-size="16" font-weight="700" fill="#3B2314">SIN PLANCHAS</text>
+      </svg>`,
+
+      e3_2: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a32" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- 3 bobinas izquierda -->
+        <circle cx="62" cy="68" r="24" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="62" cy="148" r="24" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="62" cy="228" r="24" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="90" y1="68" x2="190" y2="128" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a32)"/>
+        <line x1="90" y1="148" x2="190" y2="148" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a32)"/>
+        <line x1="90" y1="228" x2="190" y2="168" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a32)"/>
+        <rect x="24" y="256" width="118" height="32" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="83" y="278" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">3 CAPAS</text>
+        <!-- Rodillos calientes -->
+        <rect x="172" y="34" width="128" height="34" rx="8" fill="#3B2314"/>
+        <text x="236" y="57" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">CURADO</text>
+        <circle cx="236" cy="120" r="26" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="236" cy="176" r="26" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="270" y1="148" x2="314" y2="148" stroke="#3B2314" stroke-width="3" marker-end="url(#a32)"/>
+        <!-- Lámina Triplex -->
+        <rect x="326" y="96" width="166" height="104" rx="10" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="342" y="116" width="134" height="20" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <rect x="342" y="136" width="134" height="20" fill="#7A8B74" stroke="#3B2314" stroke-width="2"/>
+        <rect x="342" y="156" width="134" height="20" fill="#D9B38C" stroke="#3B2314" stroke-width="2"/>
+        <rect x="342" y="232" width="134" height="36" rx="8" fill="#3B2314"/>
+        <text x="409" y="256" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFDF9">TRIPLEX</text>
+      </svg>`,
+
+      e3_3: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a33" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Lámina PP 5 -->
+        <rect x="130" y="34" width="260" height="242" rx="14" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Cierre zip arriba -->
+        <rect x="150" y="64" width="220" height="20" rx="4" fill="#D9B38C" stroke="#3B2314" stroke-width="2"/>
+        <line x1="158" y1="74" x2="362" y2="74" stroke="#3B2314" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <!-- Válvula centro -->
+        <circle cx="260" cy="172" r="34" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="260" cy="172" r="14" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Etiqueta ZIP -->
+        <line x1="400" y1="74" x2="376" y2="74" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a33)"/>
+        <rect x="404" y="56" width="88" height="36" rx="8" fill="#3B2314"/>
+        <text x="448" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFDF9">ZIP</text>
+        <!-- Etiqueta VÁLVULA -->
+        <line x1="120" y1="172" x2="218" y2="172" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a33)"/>
+        <rect x="20" y="152" width="106" height="40" rx="8" fill="#3B2314"/>
+        <text x="73" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFDF9">VÁLVULA</text>
+      </svg>`,
+
+      e3_4: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a34" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Izquierda: lámina + corte -->
+        <rect x="30" y="64" width="166" height="148" rx="8" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="86" y1="48" x2="86" y2="226" stroke="#FFFDF9" stroke-width="3" stroke-dasharray="8 6"/>
+        <line x1="140" y1="48" x2="140" y2="226" stroke="#FFFDF9" stroke-width="3" stroke-dasharray="8 6"/>
+        <rect x="50" y="236" width="126" height="36" rx="8" fill="#3B2314"/>
+        <text x="113" y="260" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">CORTE</text>
+        <!-- Flecha -->
+        <line x1="210" y1="138" x2="254" y2="138" stroke="#3B2314" stroke-width="3" marker-end="url(#a34)"/>
+        <!-- Derecha: bolsa con fuelles laterales en V -->
+        <rect x="276" y="56" width="196" height="164" rx="6" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <path d="M276 56 L316 138 L276 220 Z" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <path d="M472 56 L432 138 L472 220 Z" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="374" y="144" text-anchor="middle" font-size="16" font-weight="700" fill="#3B2314">CUERPO</text>
+        <rect x="304" y="236" width="140" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="374" y="260" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">FUELLES</text>
+      </svg>`,
+
+      e3_5: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a35" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Izquierda: barras selladoras -->
+        <rect x="64" y="62" width="136" height="156" rx="6" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="44" y="62" width="20" height="156" fill="#C86D44" stroke="#3B2314" stroke-width="2"/>
+        <rect x="200" y="62" width="20" height="156" fill="#C86D44" stroke="#3B2314" stroke-width="2"/>
+        <rect x="64" y="202" width="136" height="18" fill="#C86D44" stroke="#3B2314" stroke-width="2"/>
+        <rect x="68" y="242" width="128" height="36" rx="8" fill="#3B2314"/>
+        <text x="132" y="266" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">SELLADO</text>
+        <!-- Flecha -->
+        <line x1="234" y1="140" x2="294" y2="140" stroke="#3B2314" stroke-width="3" marker-end="url(#a35)"/>
+        <!-- Derecha: bolsa final + sello OK -->
+        <rect x="314" y="62" width="136" height="156" rx="6" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="382" cy="140" r="38" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <path d="M364 140 L376 152 L400 128" fill="none" stroke="#3B2314" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="334" y="242" width="96" height="36" rx="8" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="382" y="266" text-anchor="middle" font-size="16" font-weight="700" fill="#3B2314">OK</text>
+      </svg>`,
+
+      e3_6: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a36" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Izquierda: tolva dosificando -->
+        <path d="M84 32 H196 L164 88 H116 Z" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="140" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">DOSIS</text>
+        <line x1="140" y1="94" x2="140" y2="128" stroke="#3B2314" stroke-width="3" marker-end="url(#a36)"/>
+        <path d="M82 138 H198 L208 242 H72 Z" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="80" y1="168" x2="200" y2="168" stroke="#FFFDF9" stroke-width="3.5" stroke-dasharray="6 4"/>
+        <!-- Flecha -->
+        <line x1="224" y1="190" x2="274" y2="190" stroke="#3B2314" stroke-width="3" marker-end="url(#a36)"/>
+        <!-- Derecha: mordazas cierre superior -->
+        <path d="M312 138 H428 L438 242 H302 Z" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="292" y="132" width="156" height="22" rx="6" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="310" y1="176" x2="430" y2="176" stroke="#FFFDF9" stroke-width="3.5" stroke-dasharray="6 4"/>
+        <rect x="308" y="76" width="124" height="36" rx="8" fill="#3B2314"/>
+        <text x="370" y="100" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">CIERRE</text>
+      </svg>`,
+
+      /* === ENVASE 4: BOTELLA DE VIDRIO === */
+      e4_1: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a41" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- 3 cajas de materia prima -->
+        <rect x="24" y="28" width="132" height="44" rx="10" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="90" y="56" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">SÍLICE</text>
+        <rect x="176" y="28" width="168" height="44" rx="10" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="260" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">SOSA + CALIZA</text>
+        <rect x="364" y="28" width="132" height="44" rx="10" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="430" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">RECICLADO</text>
+        <!-- Flechas hacia el horno -->
+        <line x1="90" y1="76" x2="176" y2="122" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a41)"/>
+        <line x1="260" y1="76" x2="260" y2="122" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a41)"/>
+        <line x1="430" y1="76" x2="344" y2="122" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a41)"/>
+        <!-- Horno -->
+        <rect x="90" y="132" width="340" height="92" rx="16" fill="#3B2314"/>
+        <rect x="114" y="152" width="292" height="52" rx="10" fill="#C86D44"/>
+        <rect x="190" y="160" width="140" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="260" y="184" text-anchor="middle" font-size="16" font-weight="700" fill="#3B2314">FUSIÓN</text>
+        <!-- Gota -->
+        <path d="M260 232 C244 258 244 282 260 282 C276 282 276 258 260 232 Z" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+      </svg>`,
+
+      /* EXCEPCIÓN: BOTELLA DE VIDRIO · FASE 2 (DOS ESTACIONES) */
+      e4_2: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a42" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Panel 1: ESBOZADOR -->
+        <rect x="18" y="22" width="222" height="266" rx="14" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="34" y="36" width="190" height="34" rx="8" fill="#3B2314"/>
+        <text x="129" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFDF9">1 · ESBOZADOR</text>
+        <path d="M129 82 C121 96 121 108 129 108 C137 108 137 96 129 82 Z" fill="#D9B38C" stroke="#3B2314" stroke-width="2"/>
+        <line x1="129" y1="112" x2="129" y2="128" stroke="#3B2314" stroke-width="2" marker-end="url(#a42)"/>
+        <rect x="74" y="132" width="110" height="94" rx="10" fill="#F4EFE6" stroke="#3B2314" stroke-width="2.5"/>
+        <path d="M112 214 H146 V196 L156 164 Q156 144 129 144 Q102 144 102 164 L112 196 Z" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="129" y1="252" x2="129" y2="220" stroke="#C86D44" stroke-width="3" marker-end="url(#a42)"/>
+        <text x="129" y="274" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">PARISÓN</text>
+        <!-- Flecha entre estaciones -->
+        <line x1="246" y1="155" x2="272" y2="155" stroke="#3B2314" stroke-width="3" marker-end="url(#a42)"/>
+        <!-- Panel 2: FINAL + RECOCIDO -->
+        <rect x="280" y="22" width="222" height="266" rx="14" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="316" y="36" width="150" height="34" rx="8" fill="#3B2314"/>
+        <text x="391" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFDF9">2 · FINAL</text>
+        <rect x="298" y="96" width="84" height="130" rx="10" fill="#F4EFE6" stroke="#3B2314" stroke-width="2.5"/>
+        <path d="M328 112 H352 V136 L364 162 V214 H316 V162 L328 136 Z" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="386" y1="162" x2="404" y2="162" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a42)"/>
+        <rect x="408" y="124" width="76" height="74" rx="10" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="330" y="242" width="126" height="32" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="393" y="264" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">RECOCIDO</text>
+      </svg>`,
+
+      e4_3: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a43" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <rect x="148" y="34" width="224" height="38" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="260" y="59" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">POLIOLEFINA</text>
+        <!-- Film -->
+        <rect x="44" y="114" width="432" height="28" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="176" y="142" width="240" height="12" fill="#C86D44" stroke="#3B2314" stroke-width="2"/>
+        <line x1="260" y1="202" x2="260" y2="162" stroke="#3B2314" stroke-width="3" marker-end="url(#a43)"/>
+        <!-- Cabezal HP Indigo debajo (cara trasera) -->
+        <rect x="172" y="210" width="176" height="48" rx="10" fill="#3B2314"/>
+        <text x="260" y="241" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFDF9">HP INDIGO</text>
+        <rect x="38" y="218" width="118" height="34" rx="8" fill="#D9B38C" stroke="#3B2314" stroke-width="2"/>
+        <text x="97" y="241" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">INVERSA</text>
+      </svg>`,
+
+      e4_4: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a44" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Izquierda: botella con manga holgada -->
+        <path d="M74 68 H102 V102 L120 132 V226 H56 V132 L74 102 Z" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="44" y="122" width="88" height="90" rx="6" fill="none" stroke="#C86D44" stroke-width="3" stroke-dasharray="6 4"/>
+        <rect x="68" y="54" width="40" height="18" rx="4" fill="#7A8B74" stroke="#3B2314" stroke-width="2"/>
+        <line x1="142" y1="154" x2="176" y2="154" stroke="#3B2314" stroke-width="3" marker-end="url(#a44)"/>
+        <!-- Centro: túnel calor -->
+        <rect x="184" y="68" width="152" height="162" rx="18" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="208" y="114" width="104" height="44" rx="10" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="260" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#3B2314">CALOR</text>
+        <line x1="344" y1="154" x2="378" y2="154" stroke="#3B2314" stroke-width="3" marker-end="url(#a44)"/>
+        <!-- Derecha: botella final -->
+        <path d="M418 68 H446 V102 L464 132 V226 H400 V132 L418 102 Z" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="400" y="138" width="64" height="72" rx="3" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="412" y="54" width="40" height="18" rx="4" fill="#7A8B74" stroke="#3B2314" stroke-width="2"/>
+        <rect x="356" y="244" width="144" height="36" rx="8" fill="#3B2314"/>
+        <text x="428" y="268" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">SLEEVE 360°</text>
+      </svg>`,
+
+      /* === ENVASE 5: ESTUCHE CURVADO === */
+      e5_1: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a51" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Pila pliegos -->
+        <rect x="32" y="152" width="106" height="54" rx="4" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="32" y1="168" x2="138" y2="168" stroke="#3B2314" stroke-width="2"/>
+        <line x1="32" y1="184" x2="138" y2="184" stroke="#3B2314" stroke-width="2"/>
+        <rect x="28" y="232" width="114" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="85" y="256" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">PLIEGO</text>
+        <!-- Cabezal digital -->
+        <rect x="176" y="54" width="168" height="48" rx="10" fill="#3B2314"/>
+        <text x="260" y="85" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFDF9">DIGITAL</text>
+        <line x1="260" y1="106" x2="260" y2="146" stroke="#3B2314" stroke-width="3" marker-end="url(#a51)"/>
+        <line x1="146" y1="178" x2="352" y2="178" stroke="#3B2314" stroke-width="2.5" marker-end="url(#a51)"/>
+        <!-- Pliego impreso -->
+        <rect x="364" y="140" width="124" height="72" rx="6" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="378" y="154" width="44" height="44" rx="4" fill="#C86D44"/>
+        <rect x="432" y="154" width="42" height="16" rx="2" fill="#D9B38C"/>
+        <rect x="432" y="180" width="32" height="16" rx="2" fill="#7A8B74"/>
+      </svg>`,
+
+      e5_2: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a52" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Fleje plano bajando -->
+        <rect x="110" y="28" width="300" height="28" rx="6" fill="#3B2314"/>
+        <line x1="260" y1="62" x2="260" y2="96" stroke="#3B2314" stroke-width="3" marker-end="url(#a52)"/>
+        <!-- Desarrollo plano -->
+        <rect x="128" y="112" width="264" height="114" rx="6" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="196" y1="112" x2="196" y2="226" stroke="#3B2314" stroke-width="2.5" stroke-dasharray="8 6"/>
+        <line x1="324" y1="112" x2="324" y2="226" stroke="#3B2314" stroke-width="2.5" stroke-dasharray="8 6"/>
+        <!-- Paneles laterales en almendra -->
+        <ellipse cx="82" cy="169" rx="40" ry="54" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <ellipse cx="438" cy="169" rx="40" ry="54" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Pastillas -->
+        <rect x="108" y="248" width="124" height="36" rx="8" fill="#3B2314"/>
+        <text x="170" y="272" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">CORTE</text>
+        <rect x="288" y="248" width="136" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="356" y="272" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">HENDIDO</text>
+      </svg>`,
+
+      e5_3: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <!-- Frontal cartoncillo -->
+        <rect x="52" y="48" width="416" height="174" rx="14" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Banda rasgado 1 -->
+        <rect x="128" y="48" width="44" height="174" fill="#D9B38C"/>
+        <path d="M128 48 L172 80 M128 88 L172 120 M128 128 L172 160 M128 168 L172 200" stroke="#3B2314" stroke-width="3"/>
+        <!-- Banda rasgado 2 -->
+        <rect x="348" y="48" width="44" height="174" fill="#D9B38C"/>
+        <path d="M348 48 L392 80 M348 88 L392 120 M348 128 L392 160 M348 168 L392 200" stroke="#3B2314" stroke-width="3"/>
+        <!-- Pastillas -->
+        <rect x="66" y="242" width="168" height="38" rx="8" fill="#3B2314"/>
+        <text x="150" y="267" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">RASGADO 1</text>
+        <rect x="286" y="242" width="168" height="38" rx="8" fill="#3B2314"/>
+        <text x="370" y="267" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">RASGADO 2</text>
+      </svg>`,
+
+      e5_4: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a54" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Badge superior -->
+        <rect x="130" y="18" width="260" height="34" rx="8" fill="#3B2314"/>
+        <text x="260" y="41" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">Proveedor → Obrador</text>
+        <!-- Pila de pliegos planos sobre palé -->
+        <rect x="34" y="188" width="212" height="22" rx="4" fill="#3B2314"/>
+        <rect x="44" y="166" width="192" height="18" rx="3" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <rect x="44" y="144" width="192" height="18" rx="3" fill="#D9B38C" stroke="#3B2314" stroke-width="2"/>
+        <rect x="44" y="122" width="192" height="18" rx="3" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <rect x="44" y="100" width="192" height="18" rx="3" fill="#D9B38C" stroke="#3B2314" stroke-width="2"/>
+        <!-- Flecha transporte -->
+        <line x1="258" y1="148" x2="314" y2="148" stroke="#3B2314" stroke-width="3.5" marker-end="url(#a54)"/>
+        <!-- Tarjeta derecha: Llega plano -->
+        <rect x="328" y="88" width="166" height="122" rx="14" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="346" y="114" width="130" height="36" rx="8" fill="#7A8B74"/>
+        <text x="411" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">Llega plano</text>
+        <text x="411" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">Sin conformar</text>
+        <text x="411" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">curvatura</text>
+        <rect x="92" y="238" width="336" height="38" rx="10" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="260" y="263" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">Apilado plano · Ahorro logístico</text>
+      </svg>`,
+
+      e5_5: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a55" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Estuche plegándose manualmente en obrador -->
+        <path d="M44 196 Q142 84 240 196" fill="none" stroke="#FFFDF9" stroke-width="22"/>
+        <path d="M44 196 Q142 84 240 196" fill="none" stroke="#3B2314" stroke-width="3"/>
+        <line x1="68" y1="128" x2="104" y2="102" stroke="#C86D44" stroke-width="3" marker-end="url(#a55)"/>
+        <line x1="216" y1="128" x2="180" y2="102" stroke="#C86D44" stroke-width="3" marker-end="url(#a55)"/>
+        <!-- Tira adhesiva kraft fijando el cierre -->
+        <rect x="122" y="96" width="40" height="58" rx="4" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="44" y="226" width="196" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="142" y="250" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">Plegado en obrador</text>
+
+        <!-- Flecha desde rollo de cinta kraft -->
+        <line x1="306" y1="146" x2="254" y2="146" stroke="#3B2314" stroke-width="3" marker-end="url(#a55)"/>
+
+        <!-- Rollo de cinta adhesiva kraft -->
+        <circle cx="386" cy="146" r="64" fill="#D9B38C" stroke="#3B2314" stroke-width="3"/>
+        <circle cx="386" cy="146" r="24" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="314" y="226" width="164" height="36" rx="8" fill="#3B2314"/>
+        <text x="396" y="250" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFDF9">Cinta kraft</text>
+      </svg>`,
+
+      e5_6: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a56" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Bandeja + galletas -->
+        <rect x="30" y="138" width="104" height="36" rx="6" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <circle cx="56" cy="126" r="14" fill="#C86D44" stroke="#3B2314" stroke-width="2"/>
+        <circle cx="82" cy="122" r="14" fill="#C86D44" stroke="#3B2314" stroke-width="2"/>
+        <circle cx="108" cy="126" r="14" fill="#C86D44" stroke="#3B2314" stroke-width="2"/>
+        <line x1="146" y1="144" x2="174" y2="144" stroke="#3B2314" stroke-width="3" marker-end="url(#a56)"/>
+        <!-- Flow pack -->
+        <rect x="186" y="112" width="114" height="64" rx="10" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="174" y="232" width="138" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="243" y="256" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">FLOW PACK</text>
+        <line x1="312" y1="144" x2="340" y2="144" stroke="#3B2314" stroke-width="3" marker-end="url(#a56)"/>
+        <!-- Estuche curvado cerrado -->
+        <path d="M352 114 Q422 72 492 114 V186 Q422 144 352 186 Z" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="364" y="232" width="116" height="36" rx="8" fill="#3B2314"/>
+        <text x="422" y="256" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">CIERRE</text>
+      </svg>`,
+
+      /* === ENVASE 6: CAJA KIT 1,6 mm === */
+      e6_1: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <!-- Plancha grande cortada -->
+        <rect x="36" y="64" width="268" height="154" rx="6" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="170" y1="48" x2="170" y2="232" stroke="#C86D44" stroke-width="3.5" stroke-dasharray="8 6"/>
+        <rect x="86" y="242" width="144" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="158" y="266" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">FORMATO</text>
+        <!-- Detalle espesor 1,6 mm -->
+        <rect x="336" y="88" width="148" height="106" rx="12" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="356" y="128" width="108" height="26" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="352" y="242" width="116" height="36" rx="8" fill="#3B2314"/>
+        <text x="410" y="266" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFDF9">1,6 mm</text>
+      </svg>`,
+
+      e6_2: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <!-- Rodillo/cabezal superior -->
+        <circle cx="260" cy="96" r="38" fill="#C86D44" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="190" y="26" width="140" height="34" rx="8" fill="#3B2314"/>
+        <text x="260" y="49" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">EXTERIOR</text>
+        <!-- Plancha -->
+        <rect x="44" y="142" width="432" height="44" rx="6" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="274" y="142" width="180" height="16" fill="#3B2314"/>
+        <rect x="190" y="226" width="140" height="38" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="260" y="251" text-anchor="middle" font-size="16" font-weight="700" fill="#3B2314">GRÁFICA</text>
+      </svg>`,
+
+      e6_3: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <!-- Desarrollo clásico caja con solapas -->
+        <rect x="52" y="106" width="380" height="84" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <polygon points="432,106 468,120 468,176 432,190" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="52" y="44" width="95" height="62" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="147" y="44" width="95" height="62" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="242" y="44" width="95" height="62" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="337" y="44" width="95" height="62" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="52" y="190" width="95" height="62" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="147" y="190" width="95" height="62" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="242" y="190" width="95" height="62" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="337" y="190" width="95" height="62" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Hendidos -->
+        <line x1="147" y1="106" x2="147" y2="190" stroke="#3B2314" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <line x1="242" y1="106" x2="242" y2="190" stroke="#3B2314" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <line x1="337" y1="106" x2="337" y2="190" stroke="#3B2314" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <rect x="86" y="256" width="136" height="34" rx="8" fill="#3B2314"/>
+        <text x="154" y="279" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">SOLAPAS</text>
+        <rect x="298" y="256" width="136" height="34" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="366" y="279" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">HENDIDO</text>
+      </svg>`,
+
+      e6_4: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a64" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <rect x="196" y="18" width="128" height="32" rx="8" fill="#3B2314"/>
+        <text x="260" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFDF9">LISTA</text>
+        <rect x="56" y="58" width="408" height="72" rx="6" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="140" y1="138" x2="140" y2="188" stroke="#3B2314" stroke-width="3" marker-end="url(#a64)"/>
+        <line x1="260" y1="138" x2="260" y2="188" stroke="#3B2314" stroke-width="3" marker-end="url(#a64)"/>
+        <line x1="380" y1="138" x2="380" y2="188" stroke="#3B2314" stroke-width="3" marker-end="url(#a64)"/>
+        <rect x="92" y="200" width="336" height="76" rx="12" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="180" y="218" width="160" height="40" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="260" y="244" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">RECORTES</text>
+      </svg>`,
+
+      e6_5: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a65" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Badge superior Verde Salvia -->
+        <rect x="132" y="16" width="256" height="34" rx="8" fill="#7A8B74" stroke="#3B2314" stroke-width="2"/>
+        <rect x="144" y="21" width="232" height="24" rx="6" fill="#FFFDF9"/>
+        <text x="260" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">Sin adhesivo · En obrador</text>
+        <!-- Lámina plana desplegada a la izquierda -->
+        <rect x="28" y="106" width="152" height="84" rx="4" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="78" y1="106" x2="78" y2="190" stroke="#3B2314" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="130" y1="106" x2="130" y2="190" stroke="#3B2314" stroke-width="2" stroke-dasharray="6 4"/>
+        <rect x="38" y="218" width="132" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2"/>
+        <text x="104" y="242" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">En plano</text>
+        <!-- Flecha -->
+        <line x1="192" y1="148" x2="236" y2="148" stroke="#3B2314" stroke-width="3" marker-end="url(#a65)"/>
+        <!-- Caja montándose con pestañas y solapas -->
+        <rect x="264" y="96" width="174" height="106" rx="6" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <rect x="438" y="120" width="28" height="58" rx="4" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <line x1="484" y1="148" x2="446" y2="148" stroke="#C86D44" stroke-width="3.5" marker-end="url(#a65)"/>
+        <rect x="276" y="132" width="18" height="34" rx="2" fill="#3B2314"/>
+        <text x="351" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="#3B2314">Ranura</text>
+        <rect x="256" y="218" width="224" height="36" rx="8" fill="#3B2314"/>
+        <text x="368" y="242" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFDF9">Pestañas y solapas</text>
+      </svg>`,
+
+      e6_6: `<svg viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" font-family="'Poppins', Arial, sans-serif">
+        <defs><marker id="a66" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="#3B2314"/></marker></defs>
+        <!-- Caja 3D abierta -->
+        <path d="M138 118 L260 66 L382 118 L260 170 Z" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <path d="M138 118 V224 L260 276 V170 Z" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <path d="M382 118 V224 L260 276 V170 Z" fill="#7A8B74" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Solapas superiores -->
+        <path d="M138 118 L92 92 L214 40 L260 66" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <path d="M382 118 L428 92 L306 40 L260 66" fill="#D9B38C" stroke="#3B2314" stroke-width="2.5"/>
+        <!-- Flecha introducción KIT -->
+        <rect x="216" y="20" width="88" height="34" rx="8" fill="#3B2314"/>
+        <text x="260" y="43" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFDF9">KIT</text>
+        <line x1="260" y1="58" x2="260" y2="118" stroke="#C86D44" stroke-width="3.5" marker-end="url(#a66)"/>
+        <!-- Pastillas laterales claras -->
+        <rect x="18" y="228" width="144" height="36" rx="8" fill="#FFFDF9" stroke="#3B2314" stroke-width="2.5"/>
+        <text x="90" y="252" text-anchor="middle" font-size="14" font-weight="700" fill="#3B2314">Sin encolado</text>
+        <rect x="348" y="228" width="154" height="36" rx="8" fill="#3B2314"/>
+        <text x="425" y="252" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFDF9">Solapas+pest.</text>
+      </svg>`
+    };
+
+    /* =========================================================
+       CONTENIDO EXACTO DE LOS 6 ENVASES (33 FASES)
+       ========================================================= */
+    const ENVASES = [
+      {
+        tab: '01 · Envase metálico',
+        accent: '#C86D44',
+        darkText: true,
+        steps: [
+          {
+            node: 'Impresión',
+            title: 'Corte e impresión directa',
+            text: 'Se cortan las chapas, se aplica el barniz interior libre de BPA y se imprime el diseño exterior por impresión digital (tiradas cortas y variación de ilustraciones) con tintas UV de secado instantáneo LED, dejando 4 mm libres en los bordes para soldar.',
+            chips: ['BPA-NI', 'UV LED', '4 mm libres'],
+            svg: 'e1_1'
+          },
+          {
+            node: 'Soldadura',
+            title: 'Doblado y soldadura lateral',
+            text: 'Se curvan las chapas mediante rodillos solapando los bordes (0,4 mm) y se unen por soldadura eléctrica de resistencia utilizando un hilo de cobre continuo como electrodo.',
+            chips: ['Solape 0,4 mm', 'Hilo de cobre', 'Resistencia'],
+            svg: 'e1_2'
+          },
+          {
+            node: 'Protección',
+            title: 'Protección de la soldadura',
+            text: 'Side-stripe coating: se aplica una tira de barniz protector por dentro y por fuera sobre la línea recién soldada para recuperar la capa aislante dañada por el calor.',
+            chips: ['Side-stripe', 'Interior + Exterior'],
+            svg: 'e1_3'
+          },
+          {
+            node: 'Prismático',
+            title: 'Conformado prismático',
+            text: 'Se usa un mandril expansible interior para transformar el cilindro en una lata rectangular de esquinas redondeadas (R12 mm); se marcan nervios de rigidez en las paredes y se doblan las pestañas de los extremos.',
+            chips: ['Mandril expansible', 'R12 mm', 'Nervios'],
+            svg: 'e1_4'
+          },
+          {
+            node: 'Tapa y cuello',
+            title: 'Tapa y cuello roscado',
+            text: 'Se troquela la tapa en prensa, realizando una embutición profunda en el centro para elevar un cuello de Ø50 mm y laminando en frío una rosca continua (GPI 400).',
+            chips: ['Embutición', 'Ø50 mm', 'GPI 400'],
+            svg: 'e1_5'
+          },
+          {
+            node: 'Engatillado',
+            title: 'Doble engatillado mecánico',
+            text: 'Double Seam: sin soldadura, se unen tapa y fondo al cuerpo en dos pasadas mecánicas de rodillo. La primera engancha las pestañas y la segunda las prensa herméticamente junto con una junta sellante líquida.',
+            chips: ['Double Seam', '2 pasadas', 'Junta líquida'],
+            svg: 'e1_6'
+          }
+        ]
+      },
+      {
+        tab: '02 · Portador kraft',
+        accent: '#D9B38C',
+        darkText: false,
+        steps: [
+          {
+            node: 'Ondulado',
+            title: 'Ondulado y laminado',
+            text: 'Unión de 3 bobinas kraft con adhesivo natural de almidón de maíz formando cartón microcanal (Canal E).',
+            chips: ['3 bobinas', 'Almidón de maíz', 'Canal E'],
+            svg: 'e2_1'
+          },
+          {
+            node: 'Flexografía',
+            title: 'Impresión flexográfica',
+            text: 'Post-impresión directa a 2 tintas al agua sin COV; se elige flexografía porque el diseño no cambia.',
+            chips: ['2 tintas al agua', 'Sin COV', 'Diseño fijo'],
+            svg: 'e2_2'
+          },
+          {
+            node: 'Troquelado',
+            title: 'Troquelado plano y hendido',
+            text: 'Corte de contorno, ventanas, asa, orificios de Ø52,5 mm y marcado de las líneas de hendido.',
+            chips: ['Troquel plano', 'Ø52,5 mm', 'Hendido'],
+            svg: 'e2_3'
+          },
+          {
+            node: 'Stripping',
+            title: 'Expulsión de recortes',
+            text: 'Stripping: retirada automática de sobrantes troquelados para dejar la plantilla lista para plegar.',
+            chips: ['Stripping', 'Automático'],
+            svg: 'e2_4'
+          },
+          {
+            node: 'Plegado',
+            title: 'Plegado en planta',
+            text: 'Un operario de la cooperativa pliega, monta y encola la caja siguiendo los 3 pasos del proceso.',
+            chips: ['3 pasos', 'Montaje manual', 'Cooperativa'],
+            svg: 'e2_5'
+          }
+        ]
+      },
+      {
+        tab: '03 · Envase flexible PP 5',
+        accent: '#7A8B74',
+        darkText: true,
+        steps: [
+          {
+            node: 'Digital',
+            title: 'Impresión digital',
+            text: 'Evitamos flexografía porque en tiradas cortas con diseños variables elimina el alto coste fijo de planchas. Tecnología HP Indigo LEP en bobina.',
+            chips: ['HP Indigo LEP', 'Sin planchas', 'PP 5'],
+            svg: 'e3_1'
+          },
+          {
+            node: 'Laminación',
+            title: 'Laminación sin solventes',
+            text: 'Unión triplex de las láminas del envase flexible con adhesivo de poliuretano y curado térmico.',
+            chips: ['Triplex', 'Poliuretano', 'Sin solventes'],
+            svg: 'e3_2'
+          },
+          {
+            node: 'Válvula/Zip',
+            title: 'Inserción de válvula y zip',
+            text: 'Perforación frontal, termofijación de la válvula desgasificadora y soldadura interior del cierre zip.',
+            chips: ['Perforación', 'Válvula', 'Zip interior'],
+            svg: 'e3_3'
+          },
+          {
+            node: 'Conformado',
+            title: 'Corte y conformado',
+            text: 'Pouch Forming: corte longitudinal de la bobina y plegado del cuerpo y los fuelles laterales.',
+            chips: ['Pouch Forming', 'Fuelles laterales'],
+            svg: 'e3_4'
+          },
+          {
+            node: 'Termosellado',
+            title: 'Termosellado y corte',
+            text: 'Sellado térmico en aristas y base, enfriamiento, corte unitario y control de estanqueidad.',
+            chips: ['Aristas/base', 'Corte unitario', 'Estanqueidad'],
+            svg: 'e3_5'
+          },
+          {
+            node: 'Llenado',
+            title: 'Llenado y sellado final',
+            text: 'Dosificación del producto en obrador y termosellado superior por encima del cierre zip.',
+            chips: ['Obrador', 'Sellado superior'],
+            svg: 'e3_6'
+          }
+        ]
+      },
+      {
+        tab: '04 · Botella de vidrio',
+        accent: '#C86D44',
+        darkText: true,
+        steps: [
+          {
+            node: 'Fusión',
+            title: 'Fusión de la materia prima',
+            text: 'Se mezclan arena de sílice, sosa, piedra caliza y vidrio reciclado (calcín) en el horno de fusión hasta obtener una masa vítrea homogénea para formar la gota.',
+            chips: ['Sílice', 'Sosa + caliza', 'Vidrio reciclado'],
+            svg: 'e4_1'
+          },
+          {
+            node: 'Soplado',
+            title: 'Moldeo en dos estaciones',
+            text: 'Conformado automático del envase en dos fases sucesivas de molde y posterior enfriamiento controlado para liberar tensiones internas del vidrio.',
+            stations: [
+              {
+                title: '1 · Molde esbozador',
+                text: 'La gota cae en el molde esbozador donde se forma el parisón inicial.'
+              },
+              {
+                title: '2 · Molde final y recocido',
+                text: 'El parisón pasa al molde final para el soplado definitivo y continúa al túnel de recocido.'
+              }
+            ],
+            chips: ['Esbozador', 'Molde final', 'Recocido'],
+            svg: 'e4_2'
+          },
+          {
+            node: 'Sleeve',
+            title: 'Impresión inversa del sleeve',
+            text: 'Se imprime la funda de poliolefina en bobina mediante tecnología digital HP Indigo por la cara interior (impresión inversa) para proteger la gráfica del roce.',
+            chips: ['Poliolefina', 'HP Indigo', 'Impresión inversa'],
+            svg: 'e4_3'
+          },
+          {
+            node: 'Retractilado',
+            title: 'Aplicación y retractilado 360°',
+            text: 'La botella recibe la manga holgada y atraviesa un túnel de calor que contrae la poliolefina adaptándola con precisión al contorno del envase.',
+            chips: ['Túnel de calor', 'Sleeve 360°', 'Ajuste total'],
+            svg: 'e4_4'
+          }
+        ]
+      },
+      {
+        tab: '05 · Estuche curvado FBB',
+        accent: '#D9B38C',
+        darkText: false,
+        steps: [
+          {
+            node: 'Impresión',
+            title: 'Impresión digital',
+            text: 'Impresión directa sobre cartoncillo estucado en pliego para reducir costes de preparación en tiradas cortas y facilitar modificaciones gráficas.',
+            chips: ['Pliego estucado', 'Tiradas cortas'],
+            svg: 'e5_1'
+          },
+          {
+            node: 'Troquelado',
+            title: 'Troquelado y hendido',
+            text: 'Corte del cuerpo envolvente y los paneles laterales mediante troquelado, marcando simultáneamente las líneas de hendido necesarias para el plegado.',
+            chips: ['Troquelado', 'Hendido', 'Cartoncillo FBB'],
+            svg: 'e5_2'
+          },
+          {
+            node: 'Apertura',
+            title: 'Perforación de apertura',
+            text: 'Generación de las dos bandas de rasgado mediante cuchillas de perforación angular integradas en el propio troquel.',
+            chips: ['2 bandas', 'Perforación angular'],
+            svg: 'e5_3'
+          },
+          {
+            node: 'Entrega plana',
+            title: 'Entrega en plano (sin precurvado)',
+            text: 'El troquel de las galletas no se conforma en curvatura previamente: llega completamente plano desde el proveedor hasta el obrador, facilitando su apilado y transporte.',
+            chips: ['Llega plano', 'Sin precurvado', 'Ahorro logístico'],
+            svg: 'e5_4'
+          },
+          {
+            node: 'Cinta kraft',
+            title: 'Ensamblaje en obrador con cinta kraft',
+            text: 'En el obrador se pliega la pieza plana para formar el estuche curvado y se ensamblan el cuerpo y los paneles laterales fijándolos con cinta adhesiva kraft.',
+            chips: ['En obrador', 'Cinta adhesiva kraft', 'Sin cola líquida'],
+            svg: 'e5_5'
+          },
+          {
+            node: 'Envasado',
+            title: 'Envasado y cierre final',
+            text: 'Termoformado de bandejas de PP, dosificación de las galletas, envoltura individual flow pack, introducción en el estuche y cierre.',
+            chips: ['Bandejas PP', 'Flow pack', 'Cierre'],
+            svg: 'e5_6'
+          }
+        ]
+      },
+      {
+        tab: '06 · Caja KIT 1,6 mm',
+        accent: '#7A8B74',
+        darkText: true,
+        steps: [
+          {
+            node: 'Plancha',
+            title: 'Preparación de la plancha (1,6 mm)',
+            text: 'Obtención y corte a formato de las planchas de cartón de 1,6 mm según el desarrollo plano de la caja.',
+            chips: ['1,6 mm', 'Corte a formato'],
+            svg: 'e6_1'
+          },
+          {
+            node: 'Impresión',
+            title: 'Impresión',
+            text: 'Aplicación del diseño gráfico en la cara exterior de la plancha (digital, flexografía u offset, según tirada y personalización).',
+            chips: ['Cara exterior', 'Digital / Flexo / Offset'],
+            svg: 'e6_2'
+          },
+          {
+            node: 'Troquelado',
+            title: 'Troquelado y hendido',
+            text: 'Corte del contorno exterior, ranuras y solapas de cierre mediante troquelado (plano o rotativo), marcando los hendidos para facilitar el plegado.',
+            chips: ['Troquelado', 'Solapas', 'Hendido'],
+            svg: 'e6_3'
+          },
+          {
+            node: 'Stripping',
+            title: 'Expulsión de recortes (Stripping)',
+            text: 'Retirada automática o manual del material sobrante resultante del troquelado para dejar la plantilla lista para su montaje.',
+            chips: ['Auto / Manual', 'Sin sobrantes'],
+            svg: 'e6_4'
+          },
+          {
+            node: 'Sin cola',
+            title: 'Entrega en plano y ensamblaje sin cola',
+            text: 'La caja se entrega y almacena completamente en plano. No hay encolado: en obrador se arma íntegramente encajando sus pestañas y solapas.',
+            chips: ['Sin encolado', 'Pestañas y solapas', 'Montaje en obrador'],
+            svg: 'e6_5'
+          },
+          {
+            node: 'Cierre',
+            title: 'Llenado y cierre por solapas y pestañas',
+            text: 'Cierre de las solapas inferiores por encaje mecánico (sin cola), introducción del contenido del kit en obrador y cierre final mediante las solapas y pestañas superiores.',
+            chips: ['Cierre por encaje', 'Sin cola', 'Kit completo'],
+            svg: 'e6_6'
+          }
+        ]
+      }
+    ];
+
+    let currentEnv = 0;
+    let currentStep = 0;
+
+    const envSelector = document.getElementById('envSelector');
+    const timelineTrack = document.getElementById('timelineTrack');
+    const trackLineFill = document.getElementById('trackLineFill');
+    const schemaFrame = document.getElementById('schemaFrame');
+    const phaseBadge = document.getElementById('phaseBadge');
+    const phaseTitle = document.getElementById('phaseTitle');
+    const phaseDesc = document.getElementById('phaseDesc');
+    const stationsWrap = document.getElementById('stationsWrap');
+    const tagsList = document.getElementById('tagsList');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const navCounter = document.getElementById('navCounter');
+
+    function renderEnvTabs() {
+      envSelector.innerHTML = '';
+      ENVASES.forEach((env, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'env-tab' + (idx === currentEnv ? ' active' : '') + (env.darkText ? ' dark-text-invert' : '');
+        btn.style.setProperty('--tab-accent', env.accent);
+        btn.innerHTML = `<span>${env.tab}</span>`;
+        btn.addEventListener('click', () => {
+          currentEnv = idx;
+          currentStep = 0;
+          render();
+        });
+        envSelector.appendChild(btn);
+      });
+    }
+
+    function render() {
+      const env = ENVASES[currentEnv];
+      const step = env.steps[currentStep];
+      const total = env.steps.length;
+
+      document.documentElement.style.setProperty('--accent', env.accent);
+
+      Array.from(envSelector.children).forEach((tab, idx) => {
+        tab.classList.toggle('active', idx === currentEnv);
+      });
+
+      timelineTrack.style.setProperty('--step-count', total);
+      timelineTrack.querySelectorAll('.step-node').forEach((n) => n.remove());
+
+      env.steps.forEach((s, idx) => {
+        const node = document.createElement('button');
+        node.type = 'button';
+        node.className = 'step-node';
+        if (idx < currentStep) node.classList.add('done');
+        if (idx === currentStep) node.classList.add('active');
+        node.setAttribute('aria-label', `Fase ${idx + 1}: ${s.title}`);
+        node.innerHTML = `<span class="step-circle">${idx + 1}</span><span class="step-label">${s.node}</span>`;
+        node.addEventListener('click', () => {
+          currentStep = idx;
+          render();
+        });
+        timelineTrack.appendChild(node);
+      });
+
+      const pct = total > 1 ? (currentStep / (total - 1)) * 100 : 100;
+      trackLineFill.style.width = pct + '%';
+
+      schemaFrame.innerHTML = SCHEMAS[step.svg] || '';
+      phaseBadge.textContent = `FASE ${currentStep + 1} / ${total} · ${env.tab}`;
+      phaseTitle.textContent = step.title;
+      phaseDesc.textContent = step.text;
+
+      if (step.stations && step.stations.length > 0) {
+        stationsWrap.hidden = false;
+        stationsWrap.innerHTML = step.stations.map((st) => `
+          <div class="station-card">
+            <div class="station-title">${st.title}</div>
+            <div class="station-text">${st.text}</div>
+          </div>
+        `).join('');
+      } else {
+        stationsWrap.hidden = true;
+        stationsWrap.innerHTML = '';
+      }
+
+      tagsList.innerHTML = step.chips.map((c) => `<span class="tag-pill">${c}</span>`).join('');
+      navCounter.textContent = `${currentStep + 1} / ${total}`;
+      prevBtn.disabled = currentStep === 0;
+      nextBtn.disabled = currentStep === total - 1;
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (currentStep > 0) {
+        currentStep -= 1;
+        render();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      const total = ENVASES[currentEnv].steps.length;
+      if (currentStep < total - 1) {
+        currentStep += 1;
+        render();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' && currentStep > 0) {
+        currentStep -= 1;
+        render();
+      } else if (e.key === 'ArrowRight' && currentStep < ENVASES[currentEnv].steps.length - 1) {
+        currentStep += 1;
+        render();
+      }
+    });
+
+    renderEnvTabs();
+    render();
+  </script>
+</body>
+</html>
